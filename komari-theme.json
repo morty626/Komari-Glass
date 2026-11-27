@@ -1,10 +1,10 @@
 {
-  "name": "Komari Glass",
-  "short": "Glass",
+  "name": "Komari Glass 双栈",
+  "short": "GlassDualStack",
   "description": "一个轻量的Komari主题。",
-  "version": "1.2.7",
+  "version": "1.2.7-dual.1",
   "author": "mengying",
-  "url": "https://github.com/imengying/Komari-Glass",
+  "url": "https://github.com/morty626/Komari-Glass",
   "preview": "dist/preview.png",
   "configuration": {
     "type": "managed",
@@ -82,7 +82,7 @@
           "en": "Enable Carrier Ping"
         },
         "type": "switch",
-        "default": false,
+        "default": true,
         "help": {
           "zh-CN": "开启后分别显示电信、移动、联通延迟与丢包；关闭时显示平均延迟与丢包。",
           "en": "Show carrier-specific latency and loss; when disabled, show aggregate latency and loss."
@@ -91,40 +91,79 @@
       {
         "key": "telecomPingTaskName",
         "name": {
-          "zh-CN": "电信延迟任务名称",
-          "en": "Telecom Ping Task Name"
+          "zh-CN": "电信 IPv4 任务名称",
+          "en": "Telecom IPv4 Ping Task Name"
         },
         "type": "string",
         "default": "",
         "help": {
-          "zh-CN": "仅在启用三网延迟后生效。填写 Komari 后台中的完整任务名称；三项全部留空时优先按运营商名称自动匹配，未匹配项按后台顺序补充。",
-          "en": "Only used when carrier ping is enabled. Enter the exact task name, or leave all three empty to match carrier names first and fill unmatched slots in backend order."
+          "zh-CN": "六项全空时按运营商和 IP 版本自动匹配。手动指定时仅展示填写的完整任务名。",
+          "en": "Leave all six blank to match carrier and IP version automatically. Otherwise only exact configured names are shown."
+        }
+      },
+      {
+        "key": "telecomV6PingTaskName",
+        "name": {
+          "zh-CN": "电信 IPv6 任务名称",
+          "en": "Telecom IPv6 Ping Task Name"
+        },
+        "type": "string",
+        "default": "",
+        "help": {
+          "zh-CN": "六项全空时按运营商和 IP 版本自动匹配。手动指定时仅展示填写的完整任务名。",
+          "en": "Leave all six blank to match carrier and IP version automatically. Otherwise only exact configured names are shown."
         }
       },
       {
         "key": "mobilePingTaskName",
         "name": {
-          "zh-CN": "移动延迟任务名称",
-          "en": "Mobile Ping Task Name"
+          "zh-CN": "移动 IPv4 任务名称",
+          "en": "Mobile IPv4 Ping Task Name"
         },
         "type": "string",
         "default": "",
         "help": {
-          "zh-CN": "仅在启用三网延迟后生效。",
-          "en": "Only used when carrier ping is enabled."
+          "zh-CN": "六项全空时按运营商和 IP 版本自动匹配。手动指定时仅展示填写的完整任务名。",
+          "en": "Leave all six blank to match carrier and IP version automatically. Otherwise only exact configured names are shown."
+        }
+      },
+      {
+        "key": "mobileV6PingTaskName",
+        "name": {
+          "zh-CN": "移动 IPv6 任务名称",
+          "en": "Mobile IPv6 Ping Task Name"
+        },
+        "type": "string",
+        "default": "",
+        "help": {
+          "zh-CN": "六项全空时按运营商和 IP 版本自动匹配。手动指定时仅展示填写的完整任务名。",
+          "en": "Leave all six blank to match carrier and IP version automatically. Otherwise only exact configured names are shown."
         }
       },
       {
         "key": "unicomPingTaskName",
         "name": {
-          "zh-CN": "联通延迟任务名称",
-          "en": "Unicom Ping Task Name"
+          "zh-CN": "联通 IPv4 任务名称",
+          "en": "Unicom IPv4 Ping Task Name"
         },
         "type": "string",
         "default": "",
         "help": {
-          "zh-CN": "仅在启用三网延迟后生效。",
-          "en": "Only used when carrier ping is enabled."
+          "zh-CN": "六项全空时按运营商和 IP 版本自动匹配。手动指定时仅展示填写的完整任务名。",
+          "en": "Leave all six blank to match carrier and IP version automatically. Otherwise only exact configured names are shown."
+        }
+      },
+      {
+        "key": "unicomV6PingTaskName",
+        "name": {
+          "zh-CN": "联通 IPv6 任务名称",
+          "en": "Unicom IPv6 Ping Task Name"
+        },
+        "type": "string",
+        "default": "",
+        "help": {
+          "zh-CN": "六项全空时按运营商和 IP 版本自动匹配。手动指定时仅展示填写的完整任务名。",
+          "en": "Leave all six blank to match carrier and IP version automatically. Otherwise only exact configured names are shown."
         }
       },
       {

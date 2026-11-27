@@ -46,8 +46,11 @@ export function NodeGrid() {
           showCarrierPing={settings.showCarrierPing}
           pingTaskSelection={{
             telecom: settings.telecomPingTaskName,
+            telecomV6: settings.telecomV6PingTaskName,
             mobile: settings.mobilePingTaskName,
+            mobileV6: settings.mobileV6PingTaskName,
             unicom: settings.unicomPingTaskName,
+            unicomV6: settings.unicomV6PingTaskName,
           }}
           onClick={() => goInstance(node.uuid)}
         />

@@ -1,12 +1,12 @@
 {
   "name": "komari-theme-glass",
-  "version": "1.2.7",
+  "version": "1.2.7-dual.1",
   "private": true,
   "description": "一个轻量的Komari主题。",
-  "homepage": "https://github.com/imengying/Komari-Glass",
+  "homepage": "https://github.com/morty626/Komari-Glass",
   "repository": {
     "type": "git",
-    "url": "https://github.com/imengying/Komari-Glass.git"
+    "url": "https://github.com/morty626/Komari-Glass.git"
   },
   "packageManager": "bun@1.4.2",
   "engines": {

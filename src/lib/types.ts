@@ -12,8 +12,11 @@ export interface ThemeSettings {
   showSpeed?: boolean;
   showCarrierPing?: boolean;
   telecomPingTaskName?: string;
+  telecomV6PingTaskName?: string;
   mobilePingTaskName?: string;
+  mobileV6PingTaskName?: string;
   unicomPingTaskName?: string;
+  unicomV6PingTaskName?: string;
 }
 
 export interface PublicInfo {

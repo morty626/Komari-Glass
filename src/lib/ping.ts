@@ -9,7 +9,7 @@ interface PingTaskHistoryPoint {
 interface PingRecordTaskSummary {
   taskId: number;
   avgLatency: number;
-  latestLatency: number;
+  latestLatency: number | null;
   loss: number;
   history: PingTaskHistoryPoint[];
 }
@@ -84,23 +84,23 @@ export function summarizePingRecordsByTask(
     taskRecords.set(record.task_id, values);
   }
 
-  return [...taskRecords.entries()].flatMap(([taskId, taskValues]) => {
+  return [...taskRecords.entries()].map(([taskId, taskValues]) => {
     const valid = taskValues.filter((record) => record.value >= 0);
-    if (!valid.length) return [];
 
-    const latest = valid.reduce((current, record) =>
-      new Date(record.time).getTime() > new Date(current.time).getTime()
+    const latest = valid.reduce<PingRecord | null>((current, record) =>
+      !current || new Date(record.time).getTime() > new Date(current.time).getTime()
         ? record
-        : current
+        : current,
+      null
     );
-    return [{
+    return {
       taskId,
       avgLatency: average(valid.map((record) => record.value)),
-      latestLatency: latest.value,
+      latestLatency: latest?.value ?? null,
       loss:
         ((taskValues.length - valid.length) / taskValues.length) * 100,
       history: includeHistory ? buildTaskHistory(taskValues) : [],
-    }];
+    };
   });
 }
 
@@ -109,16 +109,17 @@ export function summarizePingRecords(
   includeTaskHistory = false
 ): PingRecordSummary {
   const tasks = summarizePingRecordsByTask(records, includeTaskHistory);
-  const includedTaskIds = new Set(tasks.map((task) => task.taskId));
+  const measured = tasks.filter((task) => task.latestLatency !== null);
+  const includedTaskIds = new Set(measured.map((task) => task.taskId));
   const includedRecords = records.filter((record) =>
     includedTaskIds.has(record.task_id)
   );
 
   return {
-    avgLatency: average(tasks.map((task) => task.avgLatency)),
-    avgLoss: average(tasks.map((task) => task.loss)),
+    avgLatency: average(measured.map((task) => task.avgLatency)),
+    avgLoss: average(measured.map((task) => task.loss)),
     history: buildTaskHistory(includedRecords),
-    hasData: tasks.length > 0,
+    hasData: measured.length > 0,
     tasks,
   };
 }

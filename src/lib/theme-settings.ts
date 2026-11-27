@@ -19,8 +19,11 @@ const DEFAULT_THEME_SETTINGS: Required<
     | "showSpeed"
     | "showCarrierPing"
     | "telecomPingTaskName"
+    | "telecomV6PingTaskName"
     | "mobilePingTaskName"
+    | "mobileV6PingTaskName"
     | "unicomPingTaskName"
+    | "unicomV6PingTaskName"
   >
 > = {
   defaultAppearance: "system",
@@ -33,10 +36,13 @@ const DEFAULT_THEME_SETTINGS: Required<
   // 默认四项：在线 / 资产 / 累计流量 / 实时网速
   showTraffic: true,
   showSpeed: true,
-  showCarrierPing: false,
+  showCarrierPing: true,
   telecomPingTaskName: "",
+  telecomV6PingTaskName: "",
   mobilePingTaskName: "",
+  mobileV6PingTaskName: "",
   unicomPingTaskName: "",
+  unicomV6PingTaskName: "",
 };
 
 export function mergeThemeSettings(
@@ -67,8 +73,11 @@ export function mergeThemeSettings(
       DEFAULT_THEME_SETTINGS.showCarrierPing
     ),
     telecomPingTaskName: normalizePingTaskName(src.telecomPingTaskName),
+    telecomV6PingTaskName: normalizePingTaskName(src.telecomV6PingTaskName),
     mobilePingTaskName: normalizePingTaskName(src.mobilePingTaskName),
+    mobileV6PingTaskName: normalizePingTaskName(src.mobileV6PingTaskName),
     unicomPingTaskName: normalizePingTaskName(src.unicomPingTaskName),
+    unicomV6PingTaskName: normalizePingTaskName(src.unicomV6PingTaskName),
   };
 }
 

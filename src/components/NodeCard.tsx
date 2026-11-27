@@ -9,12 +9,12 @@ import {
   Download,
   Upload,
 } from "lucide-react";
+import type { PingTaskSelection } from "@/lib/carrier-ping";
 import { Flag } from "@/components/Flag";
 import { ProgressBar } from "@/components/ProgressBar";
 import {
   useNodePingStats,
   type NodePingTaskRow,
-  type PingTaskSelection,
 } from "@/hooks/useNodePingStats";
 import {
   formatCurrencyValue,
@@ -451,7 +451,7 @@ function PingTaskColumn({
   kind: "latency" | "loss";
 }) {
   return (
-    <div className="node-data-panel group/ping-panel h-[7.75rem] gap-1.5 !overflow-visible p-2">
+    <div className="node-data-panel group/ping-panel min-h-[7.75rem] gap-1.5 !overflow-visible p-2">
       <div className="flex items-center justify-between gap-2 text-[11px] leading-none">
         <span className="text-muted-foreground">{title}</span>
         {loading ? (

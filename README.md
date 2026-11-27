@@ -1,4 +1,10 @@
-# Komari Glass
+# Komari Glass 双栈
+
+基于 [Komari Glass](https://github.com/imengying/Komari-Glass)。首页服务器卡片可分别显示电信、移动、联通的 IPv4 和 IPv6 延迟与丢包率。
+
+默认按节点的任务名称匹配，例如“浙江移动 IPv4”和“浙江移动 IPv6”。自定义名称可在主题设置的六个输入框中按运营商和协议填写完整任务名。填写任意一项后仅展示手动绑定的线路。整小时探测均失败时显示“超时”，没有采样时显示“—”。关闭“启用三网延迟”可切回平均值。
+
+主题使用独立标识 `GlassDualStack`，可与原版 Glass 并存。
 
 ![Komari Glass 预览](public/preview.png)
 

@@ -6,22 +6,16 @@ import {
   getExactPingLossByTask,
   summarizePingRecords,
 } from "@/lib/ping";
+import { selectCarrierTasks, type PingTaskSelection } from "@/lib/carrier-ping";
 import type {
   PingHistoryResponse,
   PingMetricTaskStats,
-  PingTask,
 } from "@/lib/types";
 
 interface PingBar {
   key: string;
   className: string;
   tooltip: string;
-}
-
-export interface PingTaskSelection {
-  telecom: string;
-  mobile: string;
-  unicom: string;
 }
 
 export interface NodePingTaskRow {
@@ -60,65 +54,6 @@ const BAR_COUNT = 20;
 const CACHE_TTL = 60_000;
 const REFRESH_INTERVAL = 60_000;
 const cache = new Map<string, CacheEntry>();
-
-const PING_SLOTS = [
-  {
-    key: "telecom",
-    label: "电信",
-    color: "#fb7185",
-    aliases: ["电信", "chinatelecom", "telecom", "ctcc"],
-  },
-  {
-    key: "mobile",
-    label: "移动",
-    color: "#34d399",
-    aliases: ["移动", "chinamobile", "mobile", "cmcc"],
-  },
-  {
-    key: "unicom",
-    label: "联通",
-    color: "#60a5fa",
-    aliases: ["联通", "chinaunicom", "unicom", "cucc"],
-  },
-] as const;
-
-function normalizeTaskName(name: string): string {
-  return name.normalize("NFKC").toLowerCase().replace(/[\s_-]+/g, "");
-}
-
-function selectAutomaticPingTasks(
-  tasks: PingTask[],
-  validTaskIds: Set<number>
-): Map<keyof PingTaskSelection, PingTask> {
-  const available = tasks
-    .filter((task) => validTaskIds.has(task.id))
-    .map((task) => ({ task, normalizedName: normalizeTaskName(task.name) }));
-  const selected = new Map<keyof PingTaskSelection, PingTask>();
-  const usedTaskIds = new Set<number>();
-
-  for (const slot of PING_SLOTS) {
-    const match = available.find(
-      (candidate) =>
-        !usedTaskIds.has(candidate.task.id) &&
-        slot.aliases.some((alias) => candidate.normalizedName.includes(alias))
-    );
-    if (!match) continue;
-    selected.set(slot.key, match.task);
-    usedTaskIds.add(match.task.id);
-  }
-
-  for (const slot of PING_SLOTS) {
-    if (selected.has(slot.key)) continue;
-    const match = available.find(
-      (candidate) => !usedTaskIds.has(candidate.task.id)
-    );
-    if (!match) break;
-    selected.set(slot.key, match.task);
-    usedTaskIds.add(match.task.id);
-  }
-
-  return selected;
-}
 
 async function fetchPingData(uuid: string, hours: number): Promise<PingData> {
   const [history, stats] = await Promise.all([
@@ -271,67 +206,20 @@ export function useNodePingStats(
       ])
     );
     const exactLoss = getExactPingLossByTask(uuid, data.metricStats);
-    const configured = selection
-      ? PING_SLOTS.map((slot) => ({
-          ...slot,
-          taskName: selection[slot.key].trim(),
-        }))
-      : [];
-    const configuredMode = configured.some((slot) => slot.taskName !== "");
-    const usedTaskIds = new Set<number>();
-    const automaticTasks = selection && !configuredMode
-      ? selectAutomaticPingTasks(
-          data.history.tasks,
-          new Set(summaries.keys())
-        )
-      : null;
-    const taskMap = new Map<string, PingTask>();
-    if (configuredMode) {
-      for (const task of data.history.tasks) {
-        const name = task.name.trim();
-        if (name && !taskMap.has(name)) taskMap.set(name, task);
-      }
-    }
-
-    const selected = !selection
-      ? []
-      : configuredMode
-      ? configured.flatMap((slot) => {
-          if (!slot.taskName) return [];
-          const task = taskMap.get(slot.taskName);
-          if (!task || usedTaskIds.has(task.id)) return [];
-          const summary = summaries.get(task.id);
-          if (!summary) return [];
-          usedTaskIds.add(task.id);
-          return [{
-            task,
-            summary,
-            label: slot.label,
-            color: slot.color,
-          }];
-        })
-      : PING_SLOTS.flatMap((slot) => {
-          const task = automaticTasks?.get(slot.key);
-          if (!task) return [];
-          const summary = summaries.get(task.id);
-          if (!summary) return [];
-          return [{
-            task,
-            summary,
-            label: slot.label,
-            color: slot.color,
-          }];
-        });
-
-    const tasks = selected.map<NodePingTaskRow>(
-      ({ task, summary, label, color }) => ({
+    const selected = selection ? selectCarrierTasks(data.history.tasks, selection) : [];
+    const tasks = selected.map<NodePingTaskRow>(({ task, label, color }) => {
+      const summary = summaries.get(task.id);
+      const loss = exactLoss.get(task.id) ?? summary?.loss;
+      return {
         id: task.id,
         label,
         name: task.name,
         color,
-        latencyDisplay: `${Math.round(summary.latestLatency)} ms`,
-        lossDisplay: `${(exactLoss.get(task.id) ?? summary.loss).toFixed(1)}%`,
-        latencyBars: summary.history.map((point, index) => ({
+        latencyDisplay: summary?.latestLatency == null
+          ? summary ? "超时" : "—"
+          : `${Math.round(summary.latestLatency)} ms`,
+        lossDisplay: loss == null ? "—" : `${loss.toFixed(1)}%`,
+        latencyBars: (summary?.history ?? []).map((point, index) => ({
           key: `latency-${task.id}-${point.time}-${index}`,
           className:
             point.latency === null
@@ -339,10 +227,10 @@ export function useNodePingStats(
               : latencyClass(point.latency),
           tooltip:
             point.latency === null
-              ? `${formatTime(point.time)}\n无采样数据`
+              ? `${formatTime(point.time)}\n${point.loss === 100 ? "超时" : "无采样数据"}`
               : `${formatTime(point.time)}\n${Math.round(point.latency)} ms`,
         })),
-        lossBars: summary.history.map((point, index) => ({
+        lossBars: (summary?.history ?? []).map((point, index) => ({
           key: `loss-${task.id}-${point.time}-${index}`,
           className:
             point.loss === null
@@ -353,9 +241,9 @@ export function useNodePingStats(
               ? `${formatTime(point.time)}\n无采样数据`
               : `${formatTime(point.time)}\n${point.loss.toFixed(1)}%`,
         })),
-      })
-    );
-    const exactLossValues = recordStats.tasks.map(
+      };
+    });
+    const exactLossValues = recordStats.tasks.filter((task) => task.latestLatency !== null).map(
       (summary) => exactLoss.get(summary.taskId) ?? summary.loss
     );
     const aggregateHistory = recordStats.history;
@@ -402,6 +290,9 @@ export function useNodePingStats(
     selection?.telecom,
     selection?.mobile,
     selection?.unicom,
+    selection?.telecomV6,
+    selection?.mobileV6,
+    selection?.unicomV6,
     uuid,
   ]);
 
