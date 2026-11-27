@@ -1,0 +1,16 @@
+{
+  "schema": 1,
+  "themes": [
+    {
+      "name": "Komari Glass 双栈",
+      "short": "GlassDualStack",
+      "version": "1.2.7-dual.1",
+      "url": "https://github.com/morty626/Komari-Glass",
+      "author": "mengying / morty626",
+      "description": "Glass 节点卡片，分开展示三家运营商的 IPv4 和 IPv6 延迟与丢包。",
+      "preview": "https://raw.githubusercontent.com/morty626/Komari-Glass/main/public/preview.png",
+      "download": "https://raw.githubusercontent.com/morty626/Komari-Glass/main/market/komari-theme-glass-v1.2.7-dual.1-3dab920.zip",
+      "sha256": "0098922c343bca6faa0d252c4ddb21633c0b22f455cfa63ffd845dfa2c9c5ff6"
+    }
+  ]
+}
